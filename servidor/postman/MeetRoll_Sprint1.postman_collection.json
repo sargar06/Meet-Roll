@@ -1,7 +1,7 @@
 {
 	"info": {
 		"name": "Meet&Roll - Sprint 1",
-		"description": "Registro (CU-01), inicio de sesión (CU-02) y perfil (CU-04). Ejecutar en orden con el servidor arrancado (mvn spring-boot:run en servidor/). El registro usa un correo nuevo en cada ejecución.",
+		"description": "Registro (CU-01), inicio de sesión (CU-02) y perfil (CU-04). Ejecutar en orden con el servidor arrancado (mvn spring-boot:run en servidor/). El registro usa un correo nuevo en cada ejecución. Las peticiones 11 a 13 repiten el recorrido con una cuenta de organizador.",
 		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
 	},
 	"variable": [
@@ -246,6 +246,94 @@
 			"request": {
 				"method": "GET",
 				"header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+				"url": { "raw": "{{baseUrl}}/api/perfil", "host": ["{{baseUrl}}"], "path": ["api", "perfil"] }
+			}
+		},
+		{
+			"name": "11 Registro de organizador (201)",
+			"event": [
+				{
+					"listen": "prerequest",
+					"script": {
+						"type": "text/javascript",
+						"exec": [
+							"// Otro correo nuevo, para la cuenta del organizador",
+							"pm.collectionVariables.set('email', 'postman-org' + Date.now() + '@meetroll.local');"
+						]
+					}
+				},
+				{
+					"listen": "test",
+					"script": {
+						"type": "text/javascript",
+						"exec": [
+							"pm.test('Código 201', () => pm.response.to.have.status(201));",
+							"pm.test('Es organizador', () => pm.expect(pm.response.json().organizador).to.eql(true));"
+						]
+					}
+				}
+			],
+			"request": {
+				"method": "POST",
+				"header": [{ "key": "Content-Type", "value": "application/json" }],
+				"body": {
+					"mode": "raw",
+					"raw": "{\n  \"nombre\": \"Tienda Postman\",\n  \"email\": \"{{email}}\",\n  \"password\": \"secreto123\",\n  \"organizador\": true\n}"
+				},
+				"url": { "raw": "{{baseUrl}}/api/auth/registro", "host": ["{{baseUrl}}"], "path": ["api", "auth", "registro"] }
+			}
+		},
+		{
+			"name": "12 Login del organizador (200)",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"type": "text/javascript",
+						"exec": [
+							"pm.test('Código 200', () => pm.response.to.have.status(200));",
+							"const cuerpo = pm.response.json();",
+							"pm.test('Sigue siendo organizador', () => pm.expect(cuerpo.usuario.organizador).to.eql(true));",
+							"pm.collectionVariables.set('token', cuerpo.token);"
+						]
+					}
+				}
+			],
+			"request": {
+				"method": "POST",
+				"header": [{ "key": "Content-Type", "value": "application/json" }],
+				"body": {
+					"mode": "raw",
+					"raw": "{\n  \"email\": \"{{email}}\",\n  \"password\": \"secreto123\"\n}"
+				},
+				"url": { "raw": "{{baseUrl}}/api/auth/login", "host": ["{{baseUrl}}"], "path": ["api", "auth", "login"] }
+			}
+		},
+		{
+			"name": "13 Teléfono y web del organizador (200)",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"type": "text/javascript",
+						"exec": [
+							"pm.test('Código 200', () => pm.response.to.have.status(200));",
+							"pm.test('Guarda el teléfono', () => pm.expect(pm.response.json().telefono).to.eql('926000000'));",
+							"pm.test('Guarda la web', () => pm.expect(pm.response.json().web).to.eql('https://roldados.example'));"
+						]
+					}
+				}
+			],
+			"request": {
+				"method": "PUT",
+				"header": [
+					{ "key": "Authorization", "value": "Bearer {{token}}" },
+					{ "key": "Content-Type", "value": "application/json" }
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "{\n  \"nombre\": \"Tienda Postman\",\n  \"fotoUrl\": null,\n  \"bio\": \"Tienda de juegos de mesa\",\n  \"telefono\": \"926000000\",\n  \"web\": \"https://roldados.example\"\n}"
+				},
 				"url": { "raw": "{{baseUrl}}/api/perfil", "host": ["{{baseUrl}}"], "path": ["api", "perfil"] }
 			}
 		}
