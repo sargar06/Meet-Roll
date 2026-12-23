@@ -2,6 +2,8 @@ package com.meetroll.servidor.o2service;
 
 import com.meetroll.servidor.o0dto.DatosEventoDTO;
 import com.meetroll.servidor.o0dto.EventoDTO;
+import com.meetroll.servidor.o0dto.FichaDTO;
+import com.meetroll.servidor.o0dto.FiltroEventosDTO;
 import com.meetroll.servidor.o0dto.LugarDTO;
 import com.meetroll.servidor.o0dto.TipoEventoDTO;
 import com.meetroll.servidor.o3repository.EventoRepository;
@@ -10,9 +12,12 @@ import com.meetroll.servidor.o3repository.LugarRepository;
 import com.meetroll.servidor.o3repository.OrganizadorRepository;
 import com.meetroll.servidor.o3repository.TipoEventoRepository;
 import com.meetroll.servidor.o3repository.entidades.Evento;
+import com.meetroll.servidor.o3repository.entidades.InscripcionId;
 import com.meetroll.servidor.o3repository.entidades.Lugar;
 import com.meetroll.servidor.o3repository.entidades.Organizador;
 import com.meetroll.servidor.o3repository.entidades.TipoEvento;
+import java.text.Normalizer;
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
@@ -20,7 +25,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 /**
- * Lógica de los eventos: crear (CU-05), editar (CU-06) y eliminar (CU-07).
+ * Lógica de los eventos: mapa con filtros (CU-03), crear (CU-05), editar (CU-06) y eliminar (CU-07).
  *
  * Errores:
  *  - IllegalArgumentException -> los datos no son válidos (el controlador responde 400).
@@ -74,14 +79,36 @@ public class EventoService {
     }
 
     /**
-     * Devuelve los datos de un evento, o null si no existe.
+     * CU-03. Devuelve los próximos eventos que cumplen los filtros, del más próximo al más lejano.
      */
-    public EventoDTO obtener(Integer idEvento) {
+    public List<EventoDTO> buscar(FiltroEventosDTO filtro) {
+        comprobarFiltro(filtro);
+
+        // La base de datos descarta los eventos que ya han empezado. El resto de filtros se aplica aquí.
+        return eventoRepository.findByFechaHoraAfterOrderByFechaHora(LocalDateTime.now())
+                .stream()
+                .filter(evento -> cumple(evento, filtro))
+                .map(EventoDTO::new)
+                .toList();
+    }
+
+    /**
+     * Ficha de un evento: sus datos, cuántos inscritos tiene y si el usuario es uno de ellos.
+     *
+     * @param idUsuario usuario que ha iniciado sesión, o null si es un visitante
+     * @return la ficha, o null si el evento no existe
+     */
+    public FichaDTO ficha(Integer idEvento, Integer idUsuario) {
         Optional<Evento> encontrado = eventoRepository.findById(idEvento);
         if (encontrado.isEmpty()) {
             return null;
         }
-        return new EventoDTO(encontrado.get());
+
+        Evento evento = encontrado.get();
+        long inscritos = inscripcionRepository.countByEvento(evento);
+        boolean inscrito = idUsuario != null
+                && inscripcionRepository.existsById(new InscripcionId(idUsuario, idEvento));
+        return new FichaDTO(new EventoDTO(evento), inscritos, inscrito);
     }
 
     /**
@@ -116,7 +143,8 @@ public class EventoService {
      */
     @Transactional
     public EventoDTO editar(Integer idUsuario, Integer idEvento, DatosEventoDTO datos) {
-        Optional<Evento> encontrado = eventoRepository.findById(idEvento);
+        // Con bloqueo: nadie se puede inscribir mientras se comprueba y se cambia el aforo.
+        Optional<Evento> encontrado = eventoRepository.findConBloqueoById(idEvento);
         if (encontrado.isEmpty()) {
             return null;
         }
@@ -187,14 +215,71 @@ public class EventoService {
         comprobarLugar(datos.lugar());
     }
 
+    // También sin private, por la misma razón.
+    void comprobarFiltro(FiltroEventosDTO filtro) {
+        if (filtro.desde() != null && filtro.hasta() != null && filtro.hasta().isBefore(filtro.desde())) {
+            throw new IllegalArgumentException("La fecha final no puede ser anterior a la inicial");
+        }
+
+        if (filtro.radioKm() != null) {
+            // Se comprueba con ! para rechazar también el valor NaN, que no es mayor ni menor que nada.
+            if (!(filtro.radioKm() > 0)) {
+                throw new IllegalArgumentException("La distancia tiene que ser mayor que cero");
+            }
+            if (filtro.latitud() == null || filtro.longitud() == null) {
+                throw new IllegalArgumentException("Para filtrar por distancia hace falta una ubicación");
+            }
+            if (!coordenadasValidas(filtro.latitud(), filtro.longitud())) {
+                throw new IllegalArgumentException("Las coordenadas de la ubicación no son válidas");
+            }
+        }
+    }
+
+    // Comprueba si un evento cumple todos los filtros. Los que están a null no se aplican.
+    boolean cumple(Evento evento, FiltroEventosDTO filtro) {
+        if (filtro.tipoId() != null && !filtro.tipoId().equals(evento.getTipo().getId())) {
+            return false;
+        }
+
+        // Se comparan días completos: "hasta el 7" incluye los eventos del día 7 por la noche.
+        LocalDate dia = evento.getFechaHora().toLocalDate();
+        if (filtro.desde() != null && dia.isBefore(filtro.desde())) {
+            return false;
+        }
+        if (filtro.hasta() != null && dia.isAfter(filtro.hasta())) {
+            return false;
+        }
+
+        if (filtro.texto() != null && !simplificar(evento.getTitulo()).contains(simplificar(filtro.texto()))) {
+            return false;
+        }
+
+        if (filtro.radioKm() != null) {
+            Lugar lugar = evento.getLugar();
+            double distancia = Distancias.enKm(filtro.latitud(), filtro.longitud(),
+                    lugar.getLatitud().doubleValue(), lugar.getLongitud().doubleValue());
+            return distancia <= filtro.radioKm();
+        }
+        return true;
+    }
+
+    // Quita las tildes y las mayúsculas para comparar: "Día del Cómic" -> "dia del comic".
+    // NFD separa cada letra de su tilde, y replaceAll borra las tildes sueltas (\p{M}).
+    private String simplificar(String texto) {
+        return Normalizer.normalize(texto.trim(), Normalizer.Form.NFD)
+                .replaceAll("\\p{M}", "")
+                .toLowerCase();
+    }
+
+    private boolean coordenadasValidas(double latitud, double longitud) {
+        return latitud >= -90 && latitud <= 90 && longitud >= -180 && longitud <= 180;
+    }
+
     private void comprobarLugar(LugarDTO lugar) {
         if (lugar == null || lugar.latitud() == null || lugar.longitud() == null) {
             throw new IllegalArgumentException("Hay que seleccionar un punto en el mapa");
         }
-
-        double latitud = lugar.latitud().doubleValue();
-        double longitud = lugar.longitud().doubleValue();
-        if (latitud < -90 || latitud > 90 || longitud < -180 || longitud > 180) {
+        if (!coordenadasValidas(lugar.latitud().doubleValue(), lugar.longitud().doubleValue())) {
             throw new IllegalArgumentException("Las coordenadas del lugar no son válidas");
         }
 

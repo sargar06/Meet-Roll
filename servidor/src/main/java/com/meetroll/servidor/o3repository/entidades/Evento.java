@@ -3,6 +3,7 @@ package com.meetroll.servidor.o3repository.entidades;
 import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
+import jakarta.persistence.FetchType;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
@@ -41,7 +42,8 @@ public class Evento {
 
     // Relación 1:1. Cada evento tiene su chat, que se crea aquí mismo al crear el evento.
     // cascade = ALL: al guardar el evento se guarda también su chat, y al borrarlo se borra.
-    @OneToOne(cascade = CascadeType.ALL)
+    // LAZY: al leer un evento no se lee su chat, porque ni el mapa ni la ficha lo necesitan.
+    @OneToOne(fetch = FetchType.LAZY, cascade = CascadeType.ALL)
     @JoinColumn(name = "chat_id", nullable = false, unique = true)
     private Chat chat = new Chat();
 
