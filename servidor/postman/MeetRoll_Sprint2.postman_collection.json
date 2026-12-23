@@ -444,7 +444,49 @@
 			}
 		},
 		{
-			"name": "11 Crear evento sin ser organizador (403)",
+			"name": "11 Crear evento con una imagen que no es de internet (400)",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"type": "text/javascript",
+						"exec": [
+							"pm.test('Código 400', () => pm.response.to.have.status(400));",
+							"pm.test('Indica el motivo', () => pm.expect(pm.response.json().error).to.eql('La dirección de la imagen tiene que empezar por http:// o https://'));"
+						]
+					}
+				}
+			],
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "Authorization",
+						"value": "Bearer {{tokenOrganizador}}"
+					},
+					{
+						"key": "Content-Type",
+						"value": "application/json"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "{\n  \"titulo\": \"Torneo de Catan\",\n  \"descripcion\": \"Nivel principiante\",\n  \"imagenUrl\": \"javascript:alert(1)\",\n  \"fechaHora\": \"{{fecha}}\",\n  \"aforo\": 16,\n  \"tipoId\": {{tipoId}},\n  \"lugar\": {\n    \"nombre\": \"Tienda Postman\",\n    \"direccion\": \"Calle Mayor 1\",\n    \"ciudad\": \"Ciudad Real\",\n    \"latitud\": 38.9861,\n    \"longitud\": -3.9273\n  }\n}"
+				},
+				"url": {
+					"raw": "{{baseUrl}}/api/eventos",
+					"host": [
+						"{{baseUrl}}"
+					],
+					"path": [
+						"api",
+						"eventos"
+					]
+				}
+			}
+		},
+		{
+			"name": "12 Crear evento sin ser organizador (403)",
 			"event": [
 				{
 					"listen": "test",
@@ -485,7 +527,7 @@
 			}
 		},
 		{
-			"name": "12 Crear evento sin iniciar sesión (401)",
+			"name": "13 Crear evento sin iniciar sesión (401)",
 			"event": [
 				{
 					"listen": "test",
@@ -522,7 +564,7 @@
 			}
 		},
 		{
-			"name": "13 Mapa: a menos de 20 km de Ciudad Real (200)",
+			"name": "14 Mapa: a menos de 20 km de Ciudad Real (200)",
 			"event": [
 				{
 					"listen": "test",
@@ -565,7 +607,7 @@
 			}
 		},
 		{
-			"name": "14 Mapa: a menos de 20 km de Madrid (200)",
+			"name": "15 Mapa: a menos de 20 km de Madrid (200)",
 			"event": [
 				{
 					"listen": "test",
@@ -608,7 +650,7 @@
 			}
 		},
 		{
-			"name": "15 Mapa: por tipo y por texto (200)",
+			"name": "16 Mapa: por tipo y por texto (200)",
 			"event": [
 				{
 					"listen": "test",
@@ -660,7 +702,7 @@
 			}
 		},
 		{
-			"name": "16 Mapa: distancia sin ubicación (400)",
+			"name": "17 Mapa: distancia sin ubicación (400)",
 			"event": [
 				{
 					"listen": "test",
@@ -695,7 +737,7 @@
 			}
 		},
 		{
-			"name": "17 Mapa: fechas al revés (400)",
+			"name": "18 Mapa: fechas al revés (400)",
 			"event": [
 				{
 					"listen": "test",
@@ -733,7 +775,7 @@
 			}
 		},
 		{
-			"name": "18 Mis eventos (200)",
+			"name": "19 Mis eventos (200)",
 			"event": [
 				{
 					"listen": "test",
@@ -769,7 +811,7 @@
 			}
 		},
 		{
-			"name": "19 Ficha del evento sin iniciar sesión (200)",
+			"name": "20 Ficha del evento sin iniciar sesión (200)",
 			"event": [
 				{
 					"listen": "test",
@@ -800,7 +842,7 @@
 			}
 		},
 		{
-			"name": "20 Unirse al evento (201)",
+			"name": "21 Unirse al evento (201)",
 			"event": [
 				{
 					"listen": "test",
@@ -837,7 +879,7 @@
 			}
 		},
 		{
-			"name": "21 Unirse otra vez (409)",
+			"name": "22 Unirse otra vez (409)",
 			"event": [
 				{
 					"listen": "test",
@@ -873,7 +915,7 @@
 			}
 		},
 		{
-			"name": "22 Unirse con el aforo completo (409)",
+			"name": "23 Unirse con el aforo completo (409)",
 			"event": [
 				{
 					"listen": "test",
@@ -909,7 +951,7 @@
 			}
 		},
 		{
-			"name": "23 Unirse a su propio evento (409)",
+			"name": "24 Unirse a su propio evento (409)",
 			"event": [
 				{
 					"listen": "test",
@@ -944,7 +986,7 @@
 			}
 		},
 		{
-			"name": "24 Unirse sin iniciar sesión (401)",
+			"name": "25 Unirse sin iniciar sesión (401)",
 			"event": [
 				{
 					"listen": "test",
@@ -974,7 +1016,7 @@
 			}
 		},
 		{
-			"name": "25 Unirse a un evento que no existe (404)",
+			"name": "26 Unirse a un evento que no existe (404)",
 			"event": [
 				{
 					"listen": "test",
@@ -1009,7 +1051,7 @@
 			}
 		},
 		{
-			"name": "26 Editar evento (200)",
+			"name": "27 Editar evento (200)",
 			"event": [
 				{
 					"listen": "test",
@@ -1053,7 +1095,7 @@
 			}
 		},
 		{
-			"name": "27 Unirse ahora que hay plazas (201)",
+			"name": "28 Unirse ahora que hay plazas (201)",
 			"event": [
 				{
 					"listen": "test",
@@ -1089,7 +1131,7 @@
 			}
 		},
 		{
-			"name": "28 Editar con menos plazas que inscritos (409)",
+			"name": "29 Editar con menos plazas que inscritos (409)",
 			"event": [
 				{
 					"listen": "test",
@@ -1131,7 +1173,7 @@
 			}
 		},
 		{
-			"name": "29 Editar un evento de otro usuario (403)",
+			"name": "30 Editar un evento de otro usuario (403)",
 			"event": [
 				{
 					"listen": "test",
@@ -1173,7 +1215,7 @@
 			}
 		},
 		{
-			"name": "30 Editar un evento que no existe (404)",
+			"name": "31 Editar un evento que no existe (404)",
 			"event": [
 				{
 					"listen": "test",
@@ -1215,7 +1257,7 @@
 			}
 		},
 		{
-			"name": "31 Eliminar un evento de otro usuario (403)",
+			"name": "32 Eliminar un evento de otro usuario (403)",
 			"event": [
 				{
 					"listen": "test",
@@ -1249,7 +1291,7 @@
 			}
 		},
 		{
-			"name": "32 Eliminar evento (204)",
+			"name": "33 Eliminar evento (204)",
 			"event": [
 				{
 					"listen": "test",
@@ -1283,7 +1325,7 @@
 			}
 		},
 		{
-			"name": "33 Ficha del evento eliminado (404)",
+			"name": "34 Ficha del evento eliminado (404)",
 			"event": [
 				{
 					"listen": "test",

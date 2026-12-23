@@ -52,6 +52,15 @@ class EventoServiceTest {
     }
 
     @Test
+    void laImagenTieneQueSerUnaDireccionDeInternet() {
+        assertDoesNotThrow(() -> eventos.comprobarDatos(conImagen("https://ejemplo.es/catan.png")));
+
+        String motivo = "La dirección de la imagen tiene que empezar por http:// o https://";
+        assertEquals(motivo, motivo(conImagen("javascript:alert(1)")));
+        assertEquals(motivo, motivo(conImagen("file:///C:/foto.png")));
+    }
+
+    @Test
     void sinLugarHayQueSeleccionarUnPuntoEnElMapa() {
         assertEquals("Hay que seleccionar un punto en el mapa",
                 motivo(datos("Torneo de Catan", manana, 16, null)));
@@ -66,6 +75,10 @@ class EventoServiceTest {
     // Datos de un evento. Cada test cambia solo lo que quiere comprobar.
     private DatosEventoDTO datos(String titulo, LocalDateTime fechaHora, Integer aforo, LugarDTO lugar) {
         return new DatosEventoDTO(titulo, "Nivel principiante", null, fechaHora, aforo, 3, lugar);
+    }
+
+    private DatosEventoDTO conImagen(String direccion) {
+        return new DatosEventoDTO("Torneo de Catan", null, direccion, manana, 16, 3, tienda);
     }
 
     private LugarDTO lugar(String latitud, String longitud) {

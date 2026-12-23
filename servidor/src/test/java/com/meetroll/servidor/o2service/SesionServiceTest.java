@@ -4,6 +4,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
 
+import java.time.Duration;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -54,6 +55,15 @@ class SesionServiceTest {
 
         // El token es correcto, pero la cabecera no tiene la forma "Bearer <token>".
         assertNull(sesiones.usuarioDeLaCabecera(token));
+    }
+
+    @Test
+    void unaSesionCaducadaNoVale() {
+        // Con una duración negativa, la sesión ya está caducada al crearla.
+        SesionService caducadas = new SesionService(Duration.ofSeconds(-1));
+        String token = caducadas.crearSesion(3);
+
+        assertNull(caducadas.usuarioDeLaCabecera("Bearer " + token));
     }
 
     @Test
