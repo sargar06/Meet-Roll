@@ -1,7 +1,7 @@
 // Mapa de eventos con Leaflet (https://leafletjs.com).
 //
-// La clase MapaWeb de Java llama a las funciones iniciar, mostrarEventos y mostrarRadio. En el otro
-// sentido, la página avisa a Java con los métodos del objeto "puente", que crea MapaWeb.
+// La clase MapaWeb de Java llama a las funciones iniciar, mostrarEventos, mostrarPunto y mostrarRadio.
+// En el otro sentido, la página avisa a Java con los métodos del objeto "puente", que crea MapaWeb.
 
 const mapa = L.map('mapa', { zoomControl: false });
 L.control.zoom({ zoomInTitle: 'Acercar', zoomOutTitle: 'Alejar' }).addTo(mapa);
@@ -22,7 +22,7 @@ const marcadores = L.layerGroup().addTo(mapa);
 let circulo = null;      // zona en la que se busca, o null si no hay límite de distancia
 let ultimosEventos = ''; // para no volver a dibujar los marcadores si no han cambiado
 
-function iniciar(latitud, longitud) {
+function iniciar(latitud, longitud, zoom) {
     mapa.on('move', () => {
         if (circulo) {
             circulo.setLatLng(mapa.getCenter());
@@ -34,7 +34,11 @@ function iniciar(latitud, longitud) {
         const centro = mapa.getCenter().wrap();
         puente.mapaMovido(centro.lat, centro.lng);
     });
-    mapa.setView([latitud, longitud], 12);
+    mapa.on('click', e => {
+        const punto = e.latlng.wrap();
+        puente.mapaPulsado(punto.lat, punto.lng);
+    });
+    mapa.setView([latitud, longitud], zoom);
 }
 
 // eventos: lista de EventoDTO en JSON.
@@ -58,8 +62,18 @@ function mostrarEventos(eventos) {
         const lugar = grupo[0].lugar;
         const marcador = L.marker([lugar.latitud, lugar.longitud], { icon: icono(grupo.length) });
         marcador.bindTooltip(texto(grupo.length === 1 ? grupo[0].titulo : lugar.nombre));
+        marcador.on('click', () => {
+            marcador.closeTooltip();
+            puente.marcadorPulsado(grupo[0].id);
+        });
         marcador.addTo(marcadores);
     }
+}
+
+// Marca un solo punto. Se usa en el formulario de eventos.
+function mostrarPunto(latitud, longitud) {
+    marcadores.clearLayers();
+    L.marker([latitud, longitud], { icon: icono(1) }).addTo(marcadores);
 }
 
 // Dibuja la zona en la que se busca y ajusta el zoom para que se vea entera. 0 = sin límite.

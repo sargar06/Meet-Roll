@@ -60,6 +60,7 @@ public class RegistroController implements Initializable {
                         .or(txtPassword.textProperty().isEmpty())
                         .or(txtRepetida.textProperty().isEmpty()));
 
+        // runLater: el cursor solo se puede poner cuando la pantalla ya está en la ventana.
         Platform.runLater(txtNombre::requestFocus);
     }
 
@@ -72,7 +73,8 @@ public class RegistroController implements Initializable {
         lblError.setText("");
 
         Task<UsuarioDTO> tarea = viewModel.registrarAsync();
-        tarea.setOnSucceeded(e -> principalController.mostrarLoginTrasRegistro(tarea.getValue().email()));
+        tarea.setOnSucceeded(e -> principalController.mostrarLogin(
+                "Cuenta creada. Ya puedes iniciar sesión.", tarea.getValue().email()));
         tarea.setOnFailed(e -> lblError.setText(tarea.getException().getMessage()));
 
         formulario.disableProperty().bind(tarea.runningProperty());
@@ -81,7 +83,7 @@ public class RegistroController implements Initializable {
 
     @FXML
     private void irALogin() {
-        principalController.mostrarLogin();
+        principalController.mostrarLogin("", "");
     }
 
     @FXML

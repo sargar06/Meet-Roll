@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.ListView?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Region?>
+<?import javafx.scene.layout.StackPane?>
+<?import javafx.scene.layout.VBox?>
+
+<StackPane xmlns="http://javafx.com/javafx/21"
+           xmlns:fx="http://javafx.com/fxml/1"
+           fx:controller="com.meetroll.escritorio.o1controller.MisEventosController"
+           styleClass="fondo, margen">
+    <VBox styleClass="formulario"
+          spacing="14"
+          maxWidth="720">
+        <Label text="Mis eventos"
+               styleClass="titulo"/>
+        <HBox spacing="10">
+            <Button text="Crear evento"
+                    styleClass="boton-principal"
+                    onAction="#crear"/>
+            <Region HBox.hgrow="ALWAYS"/>
+            <Button fx:id="btnVer"
+                    text="Ver ficha"
+                    styleClass="boton-secundario"
+                    onAction="#ver"/>
+            <Button fx:id="btnEditar"
+                    text="Editar"
+                    styleClass="boton-secundario"
+                    onAction="#editar"/>
+            <Button fx:id="btnEliminar"
+                    text="Eliminar"
+                    styleClass="boton-peligro"
+                    onAction="#eliminar"/>
+        </HBox>
+        <ListView fx:id="lista"
+                  styleClass="lista-eventos"
+                  VBox.vgrow="ALWAYS">
+            <placeholder>
+                <Label fx:id="lblVacio"
+                       styleClass="vacio"
+                       wrapText="true"/>
+            </placeholder>
+        </ListView>
+    </VBox>
+</StackPane>

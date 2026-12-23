@@ -2,6 +2,7 @@ package com.meetroll.escritorio.o2viewmodel;
 
 import com.meetroll.escritorio.o0dto.EventoDTO;
 import com.meetroll.escritorio.o0dto.FiltroEventosDTO;
+import com.meetroll.escritorio.o0dto.LugarDTO;
 import com.meetroll.escritorio.o0dto.TipoEventoDTO;
 import com.meetroll.escritorio.o3service.EventosService;
 import com.meetroll.escritorio.o4repository.ApiException;
@@ -13,6 +14,7 @@ import javafx.beans.property.SimpleStringProperty;
 import javafx.beans.property.StringProperty;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
+import javafx.collections.transformation.FilteredList;
 import javafx.concurrent.Task;
 
 /**
@@ -40,6 +42,11 @@ public class MapaViewModel {
     private final ObservableList<TipoEventoDTO> tipos = FXCollections.observableArrayList(TODOS);
     private final ObservableList<EventoDTO> eventos = FXCollections.observableArrayList();
 
+    // Al pulsar un marcador con varios eventos, la lista enseña solo los de ese lugar. FilteredList
+    // es una vista de otra lista que deja pasar los elementos que cumplen una condición.
+    private final ObjectProperty<LugarDTO> lugar = new SimpleObjectProperty<>();
+    private final FilteredList<EventoDTO> eventosLista = new FilteredList<>(eventos);
+
     // Texto que aparece en la lista cuando no hay eventos.
     private final StringProperty mensaje = new SimpleStringProperty("Buscando eventos…");
 
@@ -47,6 +54,8 @@ public class MapaViewModel {
 
     public MapaViewModel(EventosService eventosService) {
         this.eventosService = eventosService;
+        lugar.addListener((observable, antes, elegido) ->
+                eventosLista.setPredicate(evento -> elegido == null || estaEn(evento, elegido)));
     }
 
     /**
@@ -94,12 +103,16 @@ public class MapaViewModel {
             protected void succeeded() {
                 mensaje.set("No hay eventos con estos filtros.\nPrueba a ampliar la distancia o las fechas.");
                 eventos.setAll(getValue());
+                if (eventosLista.isEmpty()) {
+                    lugar.set(null); // en el lugar elegido ya no hay eventos: se enseñan todos
+                }
             }
 
             @Override
             protected void failed() {
                 mensaje.set(getException().getMessage());
                 eventos.clear();
+                lugar.set(null);
             }
         };
     }
@@ -136,6 +149,23 @@ public class MapaViewModel {
                 conDistancia ? latitud : null,
                 conDistancia ? longitud : null,
                 conDistancia ? distancia.get() : null);
+    }
+
+    /**
+     * Devuelve los eventos que se celebran en el mismo punto que el indicado, incluido él.
+     */
+    public List<EventoDTO> eventosJuntoA(int idEvento) {
+        for (EventoDTO evento : eventos) {
+            if (evento.id() == idEvento) {
+                return eventos.stream().filter(otro -> estaEn(otro, evento.lugar())).toList();
+            }
+        }
+        return List.of();
+    }
+
+    private boolean estaEn(EventoDTO evento, LugarDTO punto) {
+        return evento.lugar().latitud().equals(punto.latitud())
+                && evento.lugar().longitud().equals(punto.longitud());
     }
 
     public void setCentro(double latitud, double longitud) {
@@ -175,7 +205,21 @@ public class MapaViewModel {
         return tipos;
     }
 
+    public ObjectProperty<LugarDTO> lugarProperty() {
+        return lugar;
+    }
+
+    /**
+     * Todos los eventos encontrados: los que se ven en el mapa.
+     */
     public ObservableList<EventoDTO> getEventos() {
         return eventos;
+    }
+
+    /**
+     * Eventos de la lista: todos o, si se ha elegido un lugar, solo los suyos.
+     */
+    public ObservableList<EventoDTO> getEventosLista() {
+        return eventosLista;
     }
 }

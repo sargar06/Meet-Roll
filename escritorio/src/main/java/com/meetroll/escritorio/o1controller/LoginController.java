@@ -49,18 +49,17 @@ public class LoginController implements Initializable {
 
         btnEntrar.disableProperty().bind(
                 txtEmail.textProperty().isEmpty().or(txtPassword.textProperty().isEmpty()));
-
-        // runLater: el cursor solo se puede poner cuando la pantalla ya está en la ventana.
-        Platform.runLater(txtEmail::requestFocus);
     }
 
     /**
-     * Prepara la pantalla para quien acaba de registrarse.
+     * @param aviso texto que se enseña encima del formulario, o "" si no hace falta
+     * @param email correo que aparece ya escrito, o ""
      */
-    public void cuentaCreada(String email) {
-        lblAviso.setText("Cuenta creada. Ya puedes iniciar sesión.");
+    public void preparar(String aviso, String email) {
+        lblAviso.setText(aviso);
         txtEmail.setText(email);
-        Platform.runLater(txtPassword::requestFocus);
+        // runLater: el cursor solo se puede poner cuando la pantalla ya está en la ventana.
+        Platform.runLater(email.isEmpty() ? txtEmail::requestFocus : txtPassword::requestFocus);
     }
 
     @FXML
@@ -70,7 +69,7 @@ public class LoginController implements Initializable {
         Task<SesionDTO> tarea = viewModel.iniciarSesionAsync();
         tarea.setOnSucceeded(e -> {
             Sesion.getInstancia().abrir(tarea.getValue());
-            principalController.mostrarMapa();
+            principalController.sesionIniciada();
         });
         tarea.setOnFailed(e -> {
             lblError.setText(tarea.getException().getMessage());
