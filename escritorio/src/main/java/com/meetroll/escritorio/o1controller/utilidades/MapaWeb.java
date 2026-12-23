@@ -55,8 +55,10 @@ public class MapaWeb {
         motor.setUserAgent(AGENTE);
 
         // La página se carga en segundo plano. SUCCEEDED: ya ha terminado.
+        // ventana == null: solo se conecta con Java la primera página, que es la del programa. Si
+        // el navegador abriera otra, no tendría acceso al puente.
         motor.getLoadWorker().stateProperty().addListener((observable, antes, estado) -> {
-            if (estado == Worker.State.SUCCEEDED) {
+            if (estado == Worker.State.SUCCEEDED && ventana == null) {
                 ventana = (JSObject) motor.executeScript("window");
                 ventana.setMember("puente", puente);
                 ventana.call("iniciar", latitud, longitud, zoom);

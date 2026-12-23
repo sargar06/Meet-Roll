@@ -7,7 +7,9 @@ import com.meetroll.servidor.o0dto.UsuarioDTO;
 import com.meetroll.servidor.o3repository.UsuarioRepository;
 import com.meetroll.servidor.o3repository.entidades.Organizador;
 import com.meetroll.servidor.o3repository.entidades.Usuario;
+import java.nio.charset.StandardCharsets;
 import java.util.Optional;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.stereotype.Service;
 
@@ -48,8 +50,9 @@ public class UsuarioService {
         if (datos.email() == null || !datos.email().contains("@") || datos.email().length() > 150) {
             throw new IllegalArgumentException("El correo no es válido");
         }
-        // BCrypt solo usa los primeros 72 caracteres, por eso el máximo.
-        if (datos.password() == null || datos.password().length() < 8 || datos.password().length() > 72) {
+        // BCrypt admite como máximo 72 bytes. Cada letra ocupa uno, pero la ñ y las que llevan tilde, dos.
+        if (datos.password() == null || datos.password().length() < 8
+                || datos.password().getBytes(StandardCharsets.UTF_8).length > 72) {
             throw new IllegalArgumentException("La contraseña debe tener entre 8 y 72 caracteres");
         }
 
@@ -73,10 +76,14 @@ public class UsuarioService {
             usuario = new Usuario(nombre, email, passwordHash);
         }
 
-        Usuario guardado = usuarioRepository.save(usuario);
-
         // 4. Devolver un DTO (sin la contraseña)
-        return new UsuarioDTO(guardado);
+        try {
+            return new UsuarioDTO(usuarioRepository.save(usuario));
+        } catch (DataIntegrityViolationException e) {
+            // Otra petición ha registrado el mismo correo después de la comprobación del paso 2.
+            // La base de datos no admite dos iguales (UNIQUE en schema.sql).
+            throw new IllegalStateException("Ya existe una cuenta con ese correo");
+        }
     }
 
     /**
@@ -91,12 +98,18 @@ public class UsuarioService {
             return null;
         }
 
-        Optional<Usuario> encontrado = usuarioRepository.findByEmail(datos.email().trim().toLowerCase());
+        String email = datos.email().trim().toLowerCase();
+        Optional<Usuario> encontrado = usuarioRepository.findByEmail(email);
         if (encontrado.isEmpty()) {
             return null;
         }
 
         Usuario usuario = encontrado.get();
+        // MySQL no distingue las tildes: al buscar "aná@correo.es" encuentra "ana@correo.es". Se exige
+        // el correo exacto para que nadie se salte el límite de intentos escribiéndolo de otra forma.
+        if (!usuario.getEmail().equals(email)) {
+            return null;
+        }
         // matches cifra la contraseña escrita y la compara con la guardada.
         if (!cifrador.matches(datos.password(), usuario.getPasswordHash())) {
             return null;
@@ -129,6 +142,9 @@ public class UsuarioService {
         if (datos.fotoUrl() != null && datos.fotoUrl().length() > 255) {
             throw new IllegalArgumentException("La dirección de la foto tiene como máximo 255 caracteres");
         }
+        if (datos.fotoUrl() != null && !Direcciones.esWeb(datos.fotoUrl())) {
+            throw new IllegalArgumentException("La dirección de la foto tiene que empezar por http:// o https://");
+        }
         if (datos.bio() != null && datos.bio().length() > 500) {
             throw new IllegalArgumentException("La biografía tiene como máximo 500 caracteres");
         }
@@ -137,6 +153,9 @@ public class UsuarioService {
         }
         if (datos.web() != null && datos.web().length() > 255) {
             throw new IllegalArgumentException("La dirección de la web tiene como máximo 255 caracteres");
+        }
+        if (datos.web() != null && !Direcciones.esWeb(datos.web())) {
+            throw new IllegalArgumentException("La dirección de la web tiene que empezar por http:// o https://");
         }
 
         Optional<Usuario> encontrado = usuarioRepository.findById(id);

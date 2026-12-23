@@ -203,6 +203,9 @@ public class EventoService {
         if (datos.imagenUrl() != null && datos.imagenUrl().length() > 255) {
             throw new IllegalArgumentException("La dirección de la imagen tiene como máximo 255 caracteres");
         }
+        if (datos.imagenUrl() != null && !Direcciones.esWeb(datos.imagenUrl())) {
+            throw new IllegalArgumentException("La dirección de la imagen tiene que empezar por http:// o https://");
+        }
         if (datos.fechaHora() == null || !datos.fechaHora().isAfter(LocalDateTime.now())) {
             throw new IllegalArgumentException("La fecha del evento tiene que ser futura");
         }
