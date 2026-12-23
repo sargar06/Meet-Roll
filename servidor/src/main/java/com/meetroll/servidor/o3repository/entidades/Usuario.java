@@ -5,14 +5,21 @@ import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
+import jakarta.persistence.Inheritance;
+import jakarta.persistence.InheritanceType;
 import jakarta.persistence.Table;
 import java.time.LocalDateTime;
 
 /**
  * Entidad que representa una fila de la tabla USUARIO.
+ *
+ * Un organizador también es un usuario, por eso la clase Organizador hereda de esta.
+ * JOINED: cada clase tiene su propia tabla y se unen por el id. Al leer un usuario, Hibernate
+ * comprueba si tiene fila en organizador y crea un objeto de una clase o de la otra.
  */
 @Entity
 @Table(name = "usuario")
+@Inheritance(strategy = InheritanceType.JOINED)
 public class Usuario {
 
     @Id
@@ -36,9 +43,6 @@ public class Usuario {
     @Column(name = "bio", length = 500)
     private String bio;
 
-    @Column(name = "es_organizador", nullable = false)
-    private boolean organizador;
-
     // Se rellena con la fecha y hora actuales al crear el objeto.
     @Column(name = "fecha_registro", nullable = false)
     private LocalDateTime fechaRegistro = LocalDateTime.now();
@@ -47,11 +51,10 @@ public class Usuario {
     public Usuario() {
     }
 
-    public Usuario(String nombre, String email, String passwordHash, boolean organizador) {
+    public Usuario(String nombre, String email, String passwordHash) {
         this.nombre = nombre;
         this.email = email;
         this.passwordHash = passwordHash;
-        this.organizador = organizador;
     }
 
     public Integer getId() {
@@ -102,12 +105,11 @@ public class Usuario {
         this.bio = bio;
     }
 
+    /**
+     * Un usuario normal no es organizador. La clase Organizador redefine este método y devuelve true.
+     */
     public boolean isOrganizador() {
-        return organizador;
-    }
-
-    public void setOrganizador(boolean organizador) {
-        this.organizador = organizador;
+        return false;
     }
 
     public LocalDateTime getFechaRegistro() {
