@@ -1,0 +1,763 @@
+{
+	"info": {
+		"name": "Meet&Roll - Sprint 2",
+		"description": "API de eventos: crear (CU-05), editar (CU-06) y eliminar (CU-07). Ejecutar en orden con el servidor arrancado (mvn spring-boot:run en servidor/). Crea dos cuentas nuevas en cada ejecución: un organizador y un usuario normal.",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+	},
+	"item": [
+		{
+			"name": "01 Tipos de evento (200)",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"type": "text/javascript",
+						"exec": [
+							"pm.test('Código 200', () => pm.response.to.have.status(200));",
+							"const tipo = pm.response.json().find(t => t.nombre === 'Juegos de mesa');",
+							"pm.test('Incluye los juegos de mesa', () => pm.expect(tipo).to.be.a('object'));",
+							"// Se guarda su id para crear el evento",
+							"pm.collectionVariables.set('tipoId', tipo.id);"
+						]
+					}
+				}
+			],
+			"request": {
+				"method": "GET",
+				"header": [],
+				"url": {
+					"raw": "{{baseUrl}}/api/eventos/tipos",
+					"host": [
+						"{{baseUrl}}"
+					],
+					"path": [
+						"api",
+						"eventos",
+						"tipos"
+					]
+				}
+			}
+		},
+		{
+			"name": "02 Registro del organizador (201)",
+			"event": [
+				{
+					"listen": "prerequest",
+					"script": {
+						"type": "text/javascript",
+						"exec": [
+							"// Correo distinto en cada ejecución",
+							"pm.collectionVariables.set('email', 'postman-org' + Date.now() + '@meetroll.local');"
+						]
+					}
+				},
+				{
+					"listen": "test",
+					"script": {
+						"type": "text/javascript",
+						"exec": [
+							"pm.test('Código 201', () => pm.response.to.have.status(201));"
+						]
+					}
+				}
+			],
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "Content-Type",
+						"value": "application/json"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "{\n  \"nombre\": \"Tienda Postman\",\n  \"email\": \"{{email}}\",\n  \"password\": \"secreto123\",\n  \"organizador\": true\n}"
+				},
+				"url": {
+					"raw": "{{baseUrl}}/api/auth/registro",
+					"host": [
+						"{{baseUrl}}"
+					],
+					"path": [
+						"api",
+						"auth",
+						"registro"
+					]
+				}
+			}
+		},
+		{
+			"name": "03 Login del organizador (200)",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"type": "text/javascript",
+						"exec": [
+							"pm.test('Código 200', () => pm.response.to.have.status(200));",
+							"const cuerpo = pm.response.json();",
+							"pm.collectionVariables.set('tokenOrganizador', cuerpo.token);",
+							"pm.collectionVariables.set('idOrganizador', cuerpo.usuario.id);"
+						]
+					}
+				}
+			],
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "Content-Type",
+						"value": "application/json"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "{\n  \"email\": \"{{email}}\",\n  \"password\": \"secreto123\"\n}"
+				},
+				"url": {
+					"raw": "{{baseUrl}}/api/auth/login",
+					"host": [
+						"{{baseUrl}}"
+					],
+					"path": [
+						"api",
+						"auth",
+						"login"
+					]
+				}
+			}
+		},
+		{
+			"name": "04 Registro de un usuario normal (201)",
+			"event": [
+				{
+					"listen": "prerequest",
+					"script": {
+						"type": "text/javascript",
+						"exec": [
+							"// Correo distinto en cada ejecución",
+							"pm.collectionVariables.set('email', 'postman' + Date.now() + '@meetroll.local');"
+						]
+					}
+				},
+				{
+					"listen": "test",
+					"script": {
+						"type": "text/javascript",
+						"exec": [
+							"pm.test('Código 201', () => pm.response.to.have.status(201));"
+						]
+					}
+				}
+			],
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "Content-Type",
+						"value": "application/json"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "{\n  \"nombre\": \"Usuario Postman\",\n  \"email\": \"{{email}}\",\n  \"password\": \"secreto123\",\n  \"organizador\": false\n}"
+				},
+				"url": {
+					"raw": "{{baseUrl}}/api/auth/registro",
+					"host": [
+						"{{baseUrl}}"
+					],
+					"path": [
+						"api",
+						"auth",
+						"registro"
+					]
+				}
+			}
+		},
+		{
+			"name": "05 Login del usuario normal (200)",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"type": "text/javascript",
+						"exec": [
+							"pm.test('Código 200', () => pm.response.to.have.status(200));",
+							"pm.collectionVariables.set('tokenUsuario', pm.response.json().token);"
+						]
+					}
+				}
+			],
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "Content-Type",
+						"value": "application/json"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "{\n  \"email\": \"{{email}}\",\n  \"password\": \"secreto123\"\n}"
+				},
+				"url": {
+					"raw": "{{baseUrl}}/api/auth/login",
+					"host": [
+						"{{baseUrl}}"
+					],
+					"path": [
+						"api",
+						"auth",
+						"login"
+					]
+				}
+			}
+		},
+		{
+			"name": "06 Crear evento (201)",
+			"event": [
+				{
+					"listen": "prerequest",
+					"script": {
+						"type": "text/javascript",
+						"exec": [
+							"// Fecha del evento: dentro de 30 días, a las 17:00",
+							"const fecha = new Date(Date.now() + 30 * 24 * 60 * 60 * 1000);",
+							"pm.collectionVariables.set('fecha', fecha.toISOString().substring(0, 10) + 'T17:00:00');"
+						]
+					}
+				},
+				{
+					"listen": "test",
+					"script": {
+						"type": "text/javascript",
+						"exec": [
+							"pm.test('Código 201', () => pm.response.to.have.status(201));",
+							"const evento = pm.response.json();",
+							"pm.test('Devuelve el evento con id', () => pm.expect(evento.id).to.be.a('number'));",
+							"pm.test('El organizador es quien ha iniciado sesión', () => pm.expect(evento.organizadorId).to.eql(Number(pm.collectionVariables.get('idOrganizador'))));",
+							"pm.test('El tipo es el elegido', () => pm.expect(evento.tipo.nombre).to.eql('Juegos de mesa'));",
+							"// Se guarda el id para las peticiones siguientes",
+							"pm.collectionVariables.set('idEvento', evento.id);"
+						]
+					}
+				}
+			],
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "Authorization",
+						"value": "Bearer {{tokenOrganizador}}"
+					},
+					{
+						"key": "Content-Type",
+						"value": "application/json"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "{\n  \"titulo\": \"Torneo de Catan\",\n  \"descripcion\": \"Nivel principiante\",\n  \"imagenUrl\": null,\n  \"fechaHora\": \"{{fecha}}\",\n  \"aforo\": 16,\n  \"tipoId\": {{tipoId}},\n  \"lugar\": {\n    \"nombre\": \"Tienda Postman\",\n    \"direccion\": \"Calle Mayor 1\",\n    \"ciudad\": \"Ciudad Real\",\n    \"latitud\": 38.9861,\n    \"longitud\": -3.9273\n  }\n}"
+				},
+				"url": {
+					"raw": "{{baseUrl}}/api/eventos",
+					"host": [
+						"{{baseUrl}}"
+					],
+					"path": [
+						"api",
+						"eventos"
+					]
+				}
+			}
+		},
+		{
+			"name": "07 Crear evento con fecha pasada (400)",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"type": "text/javascript",
+						"exec": [
+							"pm.test('Código 400', () => pm.response.to.have.status(400));",
+							"pm.test('Indica el motivo', () => pm.expect(pm.response.json().error).to.eql('La fecha del evento tiene que ser futura'));"
+						]
+					}
+				}
+			],
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "Authorization",
+						"value": "Bearer {{tokenOrganizador}}"
+					},
+					{
+						"key": "Content-Type",
+						"value": "application/json"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "{\n  \"titulo\": \"Torneo de Catan\",\n  \"descripcion\": \"Nivel principiante\",\n  \"imagenUrl\": null,\n  \"fechaHora\": \"2020-01-01T17:00:00\",\n  \"aforo\": 16,\n  \"tipoId\": {{tipoId}},\n  \"lugar\": {\n    \"nombre\": \"Tienda Postman\",\n    \"direccion\": \"Calle Mayor 1\",\n    \"ciudad\": \"Ciudad Real\",\n    \"latitud\": 38.9861,\n    \"longitud\": -3.9273\n  }\n}"
+				},
+				"url": {
+					"raw": "{{baseUrl}}/api/eventos",
+					"host": [
+						"{{baseUrl}}"
+					],
+					"path": [
+						"api",
+						"eventos"
+					]
+				}
+			}
+		},
+		{
+			"name": "08 Crear evento sin punto en el mapa (400)",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"type": "text/javascript",
+						"exec": [
+							"pm.test('Código 400', () => pm.response.to.have.status(400));",
+							"pm.test('Indica el motivo', () => pm.expect(pm.response.json().error).to.eql('Hay que seleccionar un punto en el mapa'));"
+						]
+					}
+				}
+			],
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "Authorization",
+						"value": "Bearer {{tokenOrganizador}}"
+					},
+					{
+						"key": "Content-Type",
+						"value": "application/json"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "{\n  \"titulo\": \"Torneo de Catan\",\n  \"descripcion\": \"Nivel principiante\",\n  \"imagenUrl\": null,\n  \"fechaHora\": \"{{fecha}}\",\n  \"aforo\": 16,\n  \"tipoId\": {{tipoId}},\n  \"lugar\": {\n    \"nombre\": \"Tienda Postman\",\n    \"direccion\": \"Calle Mayor 1\",\n    \"ciudad\": \"Ciudad Real\",\n    \"latitud\": null,\n    \"longitud\": null\n  }\n}"
+				},
+				"url": {
+					"raw": "{{baseUrl}}/api/eventos",
+					"host": [
+						"{{baseUrl}}"
+					],
+					"path": [
+						"api",
+						"eventos"
+					]
+				}
+			}
+		},
+		{
+			"name": "09 Crear evento sin ser organizador (403)",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"type": "text/javascript",
+						"exec": [
+							"pm.test('Código 403', () => pm.response.to.have.status(403));"
+						]
+					}
+				}
+			],
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "Authorization",
+						"value": "Bearer {{tokenUsuario}}"
+					},
+					{
+						"key": "Content-Type",
+						"value": "application/json"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "{\n  \"titulo\": \"Torneo de Catan\",\n  \"descripcion\": \"Nivel principiante\",\n  \"imagenUrl\": null,\n  \"fechaHora\": \"{{fecha}}\",\n  \"aforo\": 16,\n  \"tipoId\": {{tipoId}},\n  \"lugar\": {\n    \"nombre\": \"Tienda Postman\",\n    \"direccion\": \"Calle Mayor 1\",\n    \"ciudad\": \"Ciudad Real\",\n    \"latitud\": 38.9861,\n    \"longitud\": -3.9273\n  }\n}"
+				},
+				"url": {
+					"raw": "{{baseUrl}}/api/eventos",
+					"host": [
+						"{{baseUrl}}"
+					],
+					"path": [
+						"api",
+						"eventos"
+					]
+				}
+			}
+		},
+		{
+			"name": "10 Crear evento sin iniciar sesión (401)",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"type": "text/javascript",
+						"exec": [
+							"pm.test('Código 401', () => pm.response.to.have.status(401));"
+						]
+					}
+				}
+			],
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "Content-Type",
+						"value": "application/json"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "{\n  \"titulo\": \"Torneo de Catan\",\n  \"descripcion\": \"Nivel principiante\",\n  \"imagenUrl\": null,\n  \"fechaHora\": \"{{fecha}}\",\n  \"aforo\": 16,\n  \"tipoId\": {{tipoId}},\n  \"lugar\": {\n    \"nombre\": \"Tienda Postman\",\n    \"direccion\": \"Calle Mayor 1\",\n    \"ciudad\": \"Ciudad Real\",\n    \"latitud\": 38.9861,\n    \"longitud\": -3.9273\n  }\n}"
+				},
+				"url": {
+					"raw": "{{baseUrl}}/api/eventos",
+					"host": [
+						"{{baseUrl}}"
+					],
+					"path": [
+						"api",
+						"eventos"
+					]
+				}
+			}
+		},
+		{
+			"name": "11 Mis eventos (200)",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"type": "text/javascript",
+						"exec": [
+							"pm.test('Código 200', () => pm.response.to.have.status(200));",
+							"pm.test('Solo está el evento creado', () => pm.expect(pm.response.json().length).to.eql(1));",
+							"pm.test('Es el mismo', () => pm.expect(pm.response.json()[0].id).to.eql(Number(pm.collectionVariables.get('idEvento'))));"
+						]
+					}
+				}
+			],
+			"request": {
+				"method": "GET",
+				"header": [
+					{
+						"key": "Authorization",
+						"value": "Bearer {{tokenOrganizador}}"
+					}
+				],
+				"url": {
+					"raw": "{{baseUrl}}/api/eventos/mios",
+					"host": [
+						"{{baseUrl}}"
+					],
+					"path": [
+						"api",
+						"eventos",
+						"mios"
+					]
+				}
+			}
+		},
+		{
+			"name": "12 Ficha del evento sin iniciar sesión (200)",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"type": "text/javascript",
+						"exec": [
+							"pm.test('Código 200', () => pm.response.to.have.status(200));",
+							"pm.test('Tiene el lugar', () => pm.expect(pm.response.json().lugar.nombre).to.eql('Tienda Postman'));"
+						]
+					}
+				}
+			],
+			"request": {
+				"method": "GET",
+				"header": [],
+				"url": {
+					"raw": "{{baseUrl}}/api/eventos/{{idEvento}}",
+					"host": [
+						"{{baseUrl}}"
+					],
+					"path": [
+						"api",
+						"eventos",
+						"{{idEvento}}"
+					]
+				}
+			}
+		},
+		{
+			"name": "13 Editar evento (200)",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"type": "text/javascript",
+						"exec": [
+							"pm.test('Código 200', () => pm.response.to.have.status(200));",
+							"pm.test('Cambia el título', () => pm.expect(pm.response.json().titulo).to.eql('Torneo de Catan avanzado'));",
+							"pm.test('Queda sin límite de plazas', () => pm.expect(pm.response.json().aforo).to.eql(null));"
+						]
+					}
+				}
+			],
+			"request": {
+				"method": "PUT",
+				"header": [
+					{
+						"key": "Authorization",
+						"value": "Bearer {{tokenOrganizador}}"
+					},
+					{
+						"key": "Content-Type",
+						"value": "application/json"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "{\n  \"titulo\": \"Torneo de Catan avanzado\",\n  \"descripcion\": \"Nivel principiante\",\n  \"imagenUrl\": null,\n  \"fechaHora\": \"{{fecha}}\",\n  \"aforo\": null,\n  \"tipoId\": {{tipoId}},\n  \"lugar\": {\n    \"nombre\": \"Tienda Postman\",\n    \"direccion\": \"Calle Mayor 1\",\n    \"ciudad\": \"Ciudad Real\",\n    \"latitud\": 38.9861,\n    \"longitud\": -3.9273\n  }\n}"
+				},
+				"url": {
+					"raw": "{{baseUrl}}/api/eventos/{{idEvento}}",
+					"host": [
+						"{{baseUrl}}"
+					],
+					"path": [
+						"api",
+						"eventos",
+						"{{idEvento}}"
+					]
+				}
+			}
+		},
+		{
+			"name": "14 Editar un evento de otro usuario (403)",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"type": "text/javascript",
+						"exec": [
+							"pm.test('Código 403', () => pm.response.to.have.status(403));"
+						]
+					}
+				}
+			],
+			"request": {
+				"method": "PUT",
+				"header": [
+					{
+						"key": "Authorization",
+						"value": "Bearer {{tokenUsuario}}"
+					},
+					{
+						"key": "Content-Type",
+						"value": "application/json"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "{\n  \"titulo\": \"Cambio no permitido\",\n  \"descripcion\": \"Nivel principiante\",\n  \"imagenUrl\": null,\n  \"fechaHora\": \"{{fecha}}\",\n  \"aforo\": 16,\n  \"tipoId\": {{tipoId}},\n  \"lugar\": {\n    \"nombre\": \"Tienda Postman\",\n    \"direccion\": \"Calle Mayor 1\",\n    \"ciudad\": \"Ciudad Real\",\n    \"latitud\": 38.9861,\n    \"longitud\": -3.9273\n  }\n}"
+				},
+				"url": {
+					"raw": "{{baseUrl}}/api/eventos/{{idEvento}}",
+					"host": [
+						"{{baseUrl}}"
+					],
+					"path": [
+						"api",
+						"eventos",
+						"{{idEvento}}"
+					]
+				}
+			}
+		},
+		{
+			"name": "15 Editar un evento que no existe (404)",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"type": "text/javascript",
+						"exec": [
+							"pm.test('Código 404', () => pm.response.to.have.status(404));"
+						]
+					}
+				}
+			],
+			"request": {
+				"method": "PUT",
+				"header": [
+					{
+						"key": "Authorization",
+						"value": "Bearer {{tokenOrganizador}}"
+					},
+					{
+						"key": "Content-Type",
+						"value": "application/json"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "{\n  \"titulo\": \"Torneo de Catan\",\n  \"descripcion\": \"Nivel principiante\",\n  \"imagenUrl\": null,\n  \"fechaHora\": \"{{fecha}}\",\n  \"aforo\": 16,\n  \"tipoId\": {{tipoId}},\n  \"lugar\": {\n    \"nombre\": \"Tienda Postman\",\n    \"direccion\": \"Calle Mayor 1\",\n    \"ciudad\": \"Ciudad Real\",\n    \"latitud\": 38.9861,\n    \"longitud\": -3.9273\n  }\n}"
+				},
+				"url": {
+					"raw": "{{baseUrl}}/api/eventos/0",
+					"host": [
+						"{{baseUrl}}"
+					],
+					"path": [
+						"api",
+						"eventos",
+						"0"
+					]
+				}
+			}
+		},
+		{
+			"name": "16 Eliminar un evento de otro usuario (403)",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"type": "text/javascript",
+						"exec": [
+							"pm.test('Código 403', () => pm.response.to.have.status(403));"
+						]
+					}
+				}
+			],
+			"request": {
+				"method": "DELETE",
+				"header": [
+					{
+						"key": "Authorization",
+						"value": "Bearer {{tokenUsuario}}"
+					}
+				],
+				"url": {
+					"raw": "{{baseUrl}}/api/eventos/{{idEvento}}",
+					"host": [
+						"{{baseUrl}}"
+					],
+					"path": [
+						"api",
+						"eventos",
+						"{{idEvento}}"
+					]
+				}
+			}
+		},
+		{
+			"name": "17 Eliminar evento (204)",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"type": "text/javascript",
+						"exec": [
+							"pm.test('Código 204', () => pm.response.to.have.status(204));"
+						]
+					}
+				}
+			],
+			"request": {
+				"method": "DELETE",
+				"header": [
+					{
+						"key": "Authorization",
+						"value": "Bearer {{tokenOrganizador}}"
+					}
+				],
+				"url": {
+					"raw": "{{baseUrl}}/api/eventos/{{idEvento}}",
+					"host": [
+						"{{baseUrl}}"
+					],
+					"path": [
+						"api",
+						"eventos",
+						"{{idEvento}}"
+					]
+				}
+			}
+		},
+		{
+			"name": "18 Ficha del evento eliminado (404)",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"type": "text/javascript",
+						"exec": [
+							"pm.test('Código 404', () => pm.response.to.have.status(404));"
+						]
+					}
+				}
+			],
+			"request": {
+				"method": "GET",
+				"header": [],
+				"url": {
+					"raw": "{{baseUrl}}/api/eventos/{{idEvento}}",
+					"host": [
+						"{{baseUrl}}"
+					],
+					"path": [
+						"api",
+						"eventos",
+						"{{idEvento}}"
+					]
+				}
+			}
+		}
+	],
+	"variable": [
+		{
+			"key": "baseUrl",
+			"value": "http://localhost:8080"
+		},
+		{
+			"key": "email",
+			"value": ""
+		},
+		{
+			"key": "tokenOrganizador",
+			"value": ""
+		},
+		{
+			"key": "idOrganizador",
+			"value": ""
+		},
+		{
+			"key": "tokenUsuario",
+			"value": ""
+		},
+		{
+			"key": "tipoId",
+			"value": ""
+		},
+		{
+			"key": "fecha",
+			"value": ""
+		},
+		{
+			"key": "idEvento",
+			"value": ""
+		}
+	]
+}
