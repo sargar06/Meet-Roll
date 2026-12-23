@@ -1,0 +1,32 @@
+html, body, #mapa {
+    height: 100%;
+    margin: 0;
+}
+
+#aviso {
+    position: absolute;
+    top: 12px;
+    left: 60px;
+    right: 12px;
+    z-index: 1000;
+    padding: 8px 12px;
+    font: 13px sans-serif;
+    background: #FFF4D6;
+    border: 1px solid #E0C36A;
+}
+
+#aviso[hidden] {
+    display: none;
+}
+
+.marcador path {
+    fill: #D9434E;
+    stroke: white;
+    stroke-width: 2;
+}
+
+.marcador text {
+    fill: white;
+    font: bold 13px sans-serif;
+    text-anchor: middle;
+}

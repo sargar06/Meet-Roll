@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="utf-8">
+    <title>Mapa de eventos</title>
+    <link rel="stylesheet" href="leaflet/leaflet.css">
+    <link rel="stylesheet" href="mapa.css">
+</head>
+<body>
+    <div id="mapa"></div>
+    <div id="aviso" hidden>No se pueden cargar las imágenes del mapa. Comprueba la conexión a internet.</div>
+
+    <!-- Sin transformaciones 3D: con ellas, el WebView deja cuadros del mapa sin dibujar. -->
+    <script>window.L_DISABLE_3D = true;</script>
+    <script src="leaflet/leaflet.js"></script>
+    <script src="mapa.js"></script>
+</body>
+</html>

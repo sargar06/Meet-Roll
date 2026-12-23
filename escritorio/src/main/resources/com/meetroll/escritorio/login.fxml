@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Hyperlink?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.PasswordField?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.layout.StackPane?>
+<?import javafx.scene.layout.VBox?>
+
+<StackPane xmlns="http://javafx.com/javafx/21"
+           xmlns:fx="http://javafx.com/fxml/1"
+           fx:controller="com.meetroll.escritorio.o1controller.LoginController"
+           styleClass="fondo">
+    <VBox fx:id="formulario"
+          styleClass="formulario"
+          spacing="8"
+          maxWidth="380"
+          maxHeight="-Infinity">
+        <Hyperlink text="← Volver al mapa"
+                   onAction="#volverAlMapa"/>
+        <Label text="Iniciar sesión"
+               styleClass="titulo"/>
+        <Label fx:id="lblAviso"
+               styleClass="aviso"/>
+
+        <Label text="Correo"/>
+        <TextField fx:id="txtEmail"
+                   promptText="ana@correo.es"/>
+        <Label text="Contraseña"/>
+        <PasswordField fx:id="txtPassword"/>
+
+        <Label fx:id="lblError"
+               styleClass="error"
+               wrapText="true"/>
+        <Button fx:id="btnEntrar"
+                text="Entrar"
+                defaultButton="true"
+                maxWidth="Infinity"
+                styleClass="boton-principal"
+                onAction="#entrar"/>
+        <Hyperlink text="¿No tienes cuenta? Regístrate"
+                   onAction="#irARegistro"/>
+    </VBox>
+</StackPane>
