@@ -13,9 +13,8 @@ import java.time.LocalDateTime;
 /**
  * Entidad que representa una fila de la tabla MENSAJE.
  *
- * Un mensaje es privado (tiene destinatario y no tiene evento) o de grupo
- * (tiene evento y no tiene destinatario). Lo comprueba el CHECK de la tabla;
- * el servicio del chat (Sprint 3) también lo comprobará antes de guardar.
+ * Un mensaje siempre pertenece a un chat y siempre tiene remitente. Si es privado o de un
+ * evento depende del chat, no del mensaje.
  */
 @Entity
 @Table(name = "mensaje")
@@ -27,18 +26,12 @@ public class Mensaje {
     private Integer id;
 
     @ManyToOne
+    @JoinColumn(name = "chat_id", nullable = false)
+    private Chat chat;
+
+    @ManyToOne
     @JoinColumn(name = "remitente_id", nullable = false)
     private Usuario remitente;
-
-    // null si el mensaje es de grupo
-    @ManyToOne
-    @JoinColumn(name = "destinatario_id")
-    private Usuario destinatario;
-
-    // null si el mensaje es privado
-    @ManyToOne
-    @JoinColumn(name = "evento_id")
-    private Evento evento;
 
     @Column(name = "contenido", nullable = false, columnDefinition = "TEXT")
     private String contenido;
@@ -49,6 +42,12 @@ public class Mensaje {
     public Mensaje() {
     }
 
+    public Mensaje(Chat chat, Usuario remitente, String contenido) {
+        this.chat = chat;
+        this.remitente = remitente;
+        this.contenido = contenido;
+    }
+
     public Integer getId() {
         return id;
     }
@@ -57,28 +56,20 @@ public class Mensaje {
         this.id = id;
     }
 
+    public Chat getChat() {
+        return chat;
+    }
+
+    public void setChat(Chat chat) {
+        this.chat = chat;
+    }
+
     public Usuario getRemitente() {
         return remitente;
     }
 
     public void setRemitente(Usuario remitente) {
         this.remitente = remitente;
-    }
-
-    public Usuario getDestinatario() {
-        return destinatario;
-    }
-
-    public void setDestinatario(Usuario destinatario) {
-        this.destinatario = destinatario;
-    }
-
-    public Evento getEvento() {
-        return evento;
-    }
-
-    public void setEvento(Evento evento) {
-        this.evento = evento;
     }
 
     public String getContenido() {

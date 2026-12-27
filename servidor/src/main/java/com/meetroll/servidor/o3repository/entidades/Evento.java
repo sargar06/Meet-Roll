@@ -1,16 +1,15 @@
 package com.meetroll.servidor.o3repository.entidades;
 
+import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
-import jakarta.persistence.EnumType;
-import jakarta.persistence.Enumerated;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
+import jakarta.persistence.OneToOne;
 import jakarta.persistence.Table;
-import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
 /**
@@ -26,11 +25,25 @@ public class Evento {
     private Integer id;
 
     // Muchos eventos pueden tener el mismo organizador.
-    // En la tabla es la columna organizador_id (clave foránea a usuario.id);
-    // en Java guardamos directamente el objeto Usuario.
+    // En la tabla es la columna organizador_id (clave foránea a organizador.usuario_id);
+    // en Java guardamos directamente el objeto Organizador.
     @ManyToOne
     @JoinColumn(name = "organizador_id", nullable = false)
-    private Usuario organizador;
+    private Organizador organizador;
+
+    @ManyToOne
+    @JoinColumn(name = "tipo_evento_id", nullable = false)
+    private TipoEvento tipo;
+
+    @ManyToOne
+    @JoinColumn(name = "lugar_id", nullable = false)
+    private Lugar lugar;
+
+    // Relación 1:1. Cada evento tiene su chat, que se crea aquí mismo al crear el evento.
+    // cascade = ALL: al guardar el evento se guarda también su chat, y al borrarlo se borra.
+    @OneToOne(cascade = CascadeType.ALL)
+    @JoinColumn(name = "chat_id", nullable = false, unique = true)
+    private Chat chat = new Chat();
 
     @Column(name = "titulo", nullable = false, length = 150)
     private String titulo;
@@ -38,19 +51,11 @@ public class Evento {
     @Column(name = "descripcion", columnDefinition = "TEXT")
     private String descripcion;
 
-    // Se guarda el nombre del valor (por ejemplo "TCG"), no su posición.
-    @Enumerated(EnumType.STRING)
-    @Column(name = "tipo", nullable = false)
-    private TipoEvento tipo;
+    @Column(name = "imagen_url")
+    private String imagenUrl;
 
     @Column(name = "fecha_hora", nullable = false)
     private LocalDateTime fechaHora;
-
-    @Column(name = "latitud", nullable = false, precision = 9, scale = 6)
-    private BigDecimal latitud;
-
-    @Column(name = "longitud", nullable = false, precision = 9, scale = 6)
-    private BigDecimal longitud;
 
     // Puede ser null: evento sin límite de plazas.
     @Column(name = "aforo")
@@ -67,12 +72,33 @@ public class Evento {
         this.id = id;
     }
 
-    public Usuario getOrganizador() {
+    public Organizador getOrganizador() {
         return organizador;
     }
 
-    public void setOrganizador(Usuario organizador) {
+    public void setOrganizador(Organizador organizador) {
         this.organizador = organizador;
+    }
+
+    public TipoEvento getTipo() {
+        return tipo;
+    }
+
+    public void setTipo(TipoEvento tipo) {
+        this.tipo = tipo;
+    }
+
+    public Lugar getLugar() {
+        return lugar;
+    }
+
+    public void setLugar(Lugar lugar) {
+        this.lugar = lugar;
+    }
+
+    // Sin setChat: el chat de un evento es siempre el mismo.
+    public Chat getChat() {
+        return chat;
     }
 
     public String getTitulo() {
@@ -91,12 +117,12 @@ public class Evento {
         this.descripcion = descripcion;
     }
 
-    public TipoEvento getTipo() {
-        return tipo;
+    public String getImagenUrl() {
+        return imagenUrl;
     }
 
-    public void setTipo(TipoEvento tipo) {
-        this.tipo = tipo;
+    public void setImagenUrl(String imagenUrl) {
+        this.imagenUrl = imagenUrl;
     }
 
     public LocalDateTime getFechaHora() {
@@ -105,22 +131,6 @@ public class Evento {
 
     public void setFechaHora(LocalDateTime fechaHora) {
         this.fechaHora = fechaHora;
-    }
-
-    public BigDecimal getLatitud() {
-        return latitud;
-    }
-
-    public void setLatitud(BigDecimal latitud) {
-        this.latitud = latitud;
-    }
-
-    public BigDecimal getLongitud() {
-        return longitud;
-    }
-
-    public void setLongitud(BigDecimal longitud) {
-        this.longitud = longitud;
     }
 
     public Integer getAforo() {

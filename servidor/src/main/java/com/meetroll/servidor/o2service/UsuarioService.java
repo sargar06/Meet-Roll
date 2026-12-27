@@ -5,6 +5,7 @@ import com.meetroll.servidor.o0dto.PerfilDTO;
 import com.meetroll.servidor.o0dto.RegistroDTO;
 import com.meetroll.servidor.o0dto.UsuarioDTO;
 import com.meetroll.servidor.o3repository.UsuarioRepository;
+import com.meetroll.servidor.o3repository.entidades.Organizador;
 import com.meetroll.servidor.o3repository.entidades.Usuario;
 import java.util.Optional;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
@@ -60,12 +61,17 @@ public class UsuarioService {
             throw new IllegalStateException("Ya existe una cuenta con ese correo");
         }
 
-        // 3. Crear la entidad con la contraseña cifrada y guardarla
-        Usuario usuario = new Usuario(
-                datos.nombre().trim(),
-                email,
-                cifrador.encode(datos.password()),
-                datos.organizador());
+        // 3. Crear la entidad con la contraseña cifrada y guardarla.
+        //    Si es organizador se crea un Organizador: save inserta entonces en las dos tablas.
+        String nombre = datos.nombre().trim();
+        String passwordHash = cifrador.encode(datos.password());
+
+        Usuario usuario;
+        if (datos.organizador()) {
+            usuario = new Organizador(nombre, email, passwordHash);
+        } else {
+            usuario = new Usuario(nombre, email, passwordHash);
+        }
 
         Usuario guardado = usuarioRepository.save(usuario);
 
@@ -111,6 +117,7 @@ public class UsuarioService {
 
     /**
      * CU-04. Cambia el nombre, la foto y la biografía de un usuario.
+     * Si es organizador, cambia también su teléfono y su web.
      *
      * @return el usuario actualizado, o null si no existe
      * @throws IllegalArgumentException si los datos no son válidos
@@ -125,6 +132,12 @@ public class UsuarioService {
         if (datos.bio() != null && datos.bio().length() > 500) {
             throw new IllegalArgumentException("La biografía tiene como máximo 500 caracteres");
         }
+        if (datos.telefono() != null && datos.telefono().length() > 20) {
+            throw new IllegalArgumentException("El teléfono tiene como máximo 20 caracteres");
+        }
+        if (datos.web() != null && datos.web().length() > 255) {
+            throw new IllegalArgumentException("La dirección de la web tiene como máximo 255 caracteres");
+        }
 
         Optional<Usuario> encontrado = usuarioRepository.findById(id);
         if (encontrado.isEmpty()) {
@@ -135,6 +148,12 @@ public class UsuarioService {
         usuario.setNombre(datos.nombre().trim());
         usuario.setFotoUrl(datos.fotoUrl());
         usuario.setBio(datos.bio());
+
+        // Solo los organizadores tienen teléfono y web.
+        if (usuario instanceof Organizador organizador) {
+            organizador.setTelefono(datos.telefono());
+            organizador.setWeb(datos.web());
+        }
 
         // save con un usuario que ya tiene id hace un UPDATE en vez de un INSERT.
         return new UsuarioDTO(usuarioRepository.save(usuario));
