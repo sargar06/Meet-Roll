@@ -7,6 +7,7 @@ import com.meetroll.escritorio.App;
 import com.meetroll.escritorio.o0dto.EventoDTO;
 import java.util.List;
 import java.util.function.BiConsumer;
+import java.util.function.IntConsumer;
 import javafx.application.Platform;
 import javafx.concurrent.Worker;
 import javafx.scene.web.WebEngine;
@@ -36,15 +37,19 @@ public class MapaWeb {
     // Objeto window de la página, o null mientras se carga.
     private JSObject ventana;
 
+    // Qué hacer cuando la página avisa de algo. Por defecto, nada.
     private BiConsumer<Double, Double> alMover = (latitud, longitud) -> { };
+    private BiConsumer<Double, Double> alPulsar = (latitud, longitud) -> { };
+    private IntConsumer alPulsarMarcador = idEvento -> { };
 
     /**
      * Abre el mapa.
      *
      * @param vista     WebView donde se muestra
+     * @param zoom      de 0 (el mundo entero) a 19 (una calle)
      * @param alCargar  se ejecuta cuando la página está lista; hasta entonces no se puede usar el mapa
      */
-    public MapaWeb(WebView vista, double latitud, double longitud, Runnable alCargar) {
+    public MapaWeb(WebView vista, double latitud, double longitud, int zoom, Runnable alCargar) {
         vista.setContextMenuEnabled(false); // el menú del botón derecho permite recargar la página
         WebEngine motor = vista.getEngine();
         motor.setUserAgent(AGENTE);
@@ -54,7 +59,7 @@ public class MapaWeb {
             if (estado == Worker.State.SUCCEEDED) {
                 ventana = (JSObject) motor.executeScript("window");
                 ventana.setMember("puente", puente);
-                ventana.call("iniciar", latitud, longitud);
+                ventana.call("iniciar", latitud, longitud, zoom);
                 alCargar.run();
             }
         });
@@ -69,6 +74,20 @@ public class MapaWeb {
     }
 
     /**
+     * Indica qué hacer cuando el usuario pulsa en el mapa. Recibe las coordenadas del punto.
+     */
+    public void setAlPulsar(BiConsumer<Double, Double> alPulsar) {
+        this.alPulsar = alPulsar;
+    }
+
+    /**
+     * Indica qué hacer cuando el usuario pulsa un marcador. Recibe el id de uno de sus eventos.
+     */
+    public void setAlPulsarMarcador(IntConsumer alPulsarMarcador) {
+        this.alPulsarMarcador = alPulsarMarcador;
+    }
+
+    /**
      * Pone un marcador por cada lugar con eventos y quita los anteriores.
      */
     public void mostrarEventos(List<EventoDTO> eventos) {
@@ -77,6 +96,13 @@ public class MapaWeb {
         } catch (JsonProcessingException e) {
             throw new IllegalStateException("No se pudieron pasar los eventos al mapa", e);
         }
+    }
+
+    /**
+     * Pone un solo marcador en el punto indicado.
+     */
+    public void mostrarPunto(double latitud, double longitud) {
+        ventana.call("mostrarPunto", latitud, longitud);
     }
 
     /**
@@ -94,6 +120,14 @@ public class MapaWeb {
         public void mapaMovido(double latitud, double longitud) {
             // runLater: primero termina el código de la página y después se ejecuta el de Java.
             Platform.runLater(() -> alMover.accept(latitud, longitud));
+        }
+
+        public void mapaPulsado(double latitud, double longitud) {
+            Platform.runLater(() -> alPulsar.accept(latitud, longitud));
+        }
+
+        public void marcadorPulsado(int idEvento) {
+            Platform.runLater(() -> alPulsarMarcador.accept(idEvento));
         }
     }
 }

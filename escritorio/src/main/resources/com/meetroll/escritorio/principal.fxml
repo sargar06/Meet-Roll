@@ -21,10 +21,10 @@
                         <items>
                             <MenuItem fx:id="itemIniciarSesion"
                                       text="Iniciar sesión"
-                                      onAction="#mostrarLogin"/>
+                                      onAction="#iniciarSesion"/>
                             <MenuItem fx:id="itemRegistrarse"
                                       text="Registrarse"
-                                      onAction="#mostrarRegistro"/>
+                                      onAction="#registrarse"/>
                             <SeparatorMenuItem/>
                             <MenuItem fx:id="itemCerrarSesion"
                                       text="Cerrar sesión"
@@ -37,6 +37,13 @@
                         <items>
                             <MenuItem text="Mapa de eventos"
                                       onAction="#mostrarMapa"/>
+                            <SeparatorMenuItem/>
+                            <MenuItem fx:id="itemMisEventos"
+                                      text="Mis eventos"
+                                      onAction="#mostrarMisEventos"/>
+                            <MenuItem fx:id="itemCrearEvento"
+                                      text="Crear evento"
+                                      onAction="#mostrarCrearEvento"/>
                         </items>
                     </Menu>
                 </menus>

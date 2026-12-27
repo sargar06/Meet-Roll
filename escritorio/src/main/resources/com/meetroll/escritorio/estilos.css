@@ -41,13 +41,15 @@
     -fx-font-weight: bold;
 }
 
-.panel-eventos .list-view {
+/* Listas de tarjetas: la del mapa y la de «Mis eventos» */
+
+.lista-eventos {
     -fx-background-color: transparent;
     -fx-background-insets: 0;
     -fx-padding: 0;
 }
 
-.panel-eventos .list-cell {
+.lista-eventos .list-cell {
     -fx-background-color: transparent;
     -fx-padding: 0 4 8 0;
 }
@@ -58,13 +60,14 @@
     -fx-padding: 8 10 8 10;
 }
 
-.tarjeta:hover {
+.tarjeta:hover, .lista-eventos .list-cell:selected .tarjeta {
     -fx-background-color: #EEF4FA;
     -fx-border-color: #4A77A8;
 }
 
 .titulo-tarjeta {
     -fx-font-weight: bold;
+    -fx-text-fill: #222222;
 }
 
 .dato-tarjeta {
@@ -92,10 +95,42 @@
     -fx-text-fill: #555555;
 }
 
+/* Ficha */
+
+.titulo-ficha {
+    -fx-font-size: 22px;
+    -fx-font-weight: bold;
+}
+
+.dato-ficha {
+    -fx-font-size: 14px;
+}
+
+.estado {
+    -fx-text-fill: #35618F;
+    -fx-font-weight: bold;
+}
+
+.scroll-pane {
+    -fx-background-color: transparent;
+}
+
+.scroll-pane > .viewport {
+    -fx-background-color: transparent;
+}
+
 /* Formularios */
 
 .fondo {
     -fx-background-color: #F0F0F0;
+}
+
+.margen {
+    -fx-padding: 24;
+}
+
+.campos {
+    -fx-padding: 16 20 16 20;
 }
 
 .formulario {
@@ -135,4 +170,27 @@
 
 .boton-principal:hover {
     -fx-background-color: #3C638F;
+}
+
+.boton-secundario, .boton-peligro {
+    -fx-background-color: white;
+    -fx-background-radius: 4;
+    -fx-border-color: #4A77A8;
+    -fx-border-radius: 4;
+    -fx-text-fill: #35618F;
+    -fx-font-weight: bold;
+    -fx-padding: 6 15 6 15;
+}
+
+.boton-secundario:hover {
+    -fx-background-color: #DCE9F5;
+}
+
+.boton-peligro {
+    -fx-border-color: #B3261E;
+    -fx-text-fill: #B3261E;
+}
+
+.boton-peligro:hover {
+    -fx-background-color: #FBE9E7;
 }

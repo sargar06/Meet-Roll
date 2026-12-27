@@ -1,12 +1,13 @@
 package com.meetroll.escritorio.o1controller.utilidades;
 
 import com.meetroll.escritorio.o0dto.EventoDTO;
+import java.util.function.Consumer;
 import javafx.scene.control.Label;
 import javafx.scene.control.ListCell;
 import javafx.scene.layout.VBox;
 
 /**
- * Celda de la lista «Eventos cercanos»: una tarjeta con el tipo, el título, la fecha y el lugar.
+ * Celda de las listas de eventos: una tarjeta con el tipo, el título, la fecha y el lugar.
  */
 public class TarjetaEvento extends ListCell<EventoDTO> {
 
@@ -16,7 +17,10 @@ public class TarjetaEvento extends ListCell<EventoDTO> {
     private final Label lugar = new Label();
     private final VBox tarjeta = new VBox(4, tipo, titulo, fecha, lugar);
 
-    public TarjetaEvento() {
+    /**
+     * @param alPulsar qué hacer cuando se pulsa la tarjeta. Recibe su evento.
+     */
+    public TarjetaEvento(Consumer<EventoDTO> alPulsar) {
         tipo.getStyleClass().add("etiqueta-tipo");
         titulo.getStyleClass().add("titulo-tarjeta");
         titulo.setWrapText(true);
@@ -27,6 +31,8 @@ public class TarjetaEvento extends ListCell<EventoDTO> {
         // Con un ancho preferido de 0, la tarjeta ocupa el de la lista. Si no, un título largo la
         // ensancharía y aparecería una barra de desplazamiento horizontal.
         setPrefWidth(0);
+
+        tarjeta.setOnMouseClicked(e -> alPulsar.accept(getItem()));
     }
 
     // JavaFX reutiliza las celdas: al desplazar la lista, llama a este método con otro evento.
