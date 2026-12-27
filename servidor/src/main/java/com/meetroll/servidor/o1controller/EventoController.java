@@ -3,8 +3,11 @@ package com.meetroll.servidor.o1controller;
 import com.meetroll.servidor.o0dto.DatosEventoDTO;
 import com.meetroll.servidor.o0dto.ErrorDTO;
 import com.meetroll.servidor.o0dto.EventoDTO;
+import com.meetroll.servidor.o0dto.FichaDTO;
+import com.meetroll.servidor.o0dto.FiltroEventosDTO;
 import com.meetroll.servidor.o0dto.TipoEventoDTO;
 import com.meetroll.servidor.o2service.EventoService;
+import com.meetroll.servidor.o2service.InscripcionService;
 import com.meetroll.servidor.o2service.SesionService;
 import java.util.List;
 import org.springframework.http.HttpStatus;
@@ -20,21 +23,41 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 /**
- * Crear (CU-05), editar (CU-06) y eliminar (CU-07) eventos.
+ * Mapa con filtros (CU-03), crear (CU-05), editar (CU-06) y eliminar (CU-07) eventos, y unirse a
+ * uno (CU-08).
  *
- * La ficha de un evento y la lista de tipos son públicas. Para lo demás hay que iniciar sesión:
- * el organizador se saca siempre del token, como en PerfilController.
+ * El mapa, la ficha de un evento y la lista de tipos son públicos. Para lo demás hay que iniciar
+ * sesión: el usuario se saca siempre del token, como en PerfilController.
  */
 @RestController
 @RequestMapping("/api/eventos")
 public class EventoController {
 
     private final EventoService eventoService;
+    private final InscripcionService inscripcionService;
     private final SesionService sesionService;
 
-    public EventoController(EventoService eventoService, SesionService sesionService) {
+    public EventoController(EventoService eventoService, InscripcionService inscripcionService,
+                            SesionService sesionService) {
         this.eventoService = eventoService;
+        this.inscripcionService = inscripcionService;
         this.sesionService = sesionService;
+    }
+
+    /**
+     * CU-03. Eventos del mapa. GET http://localhost:8080/api/eventos?tipoId=3&latitud=38.98&longitud=-3.92&radioKm=20
+     *
+     * Spring rellena el FiltroEventosDTO con los parámetros que van detrás de la interrogación.
+     *  - 200 OK: próximos eventos que cumplen los filtros (lista vacía si no hay ninguno)
+     *  - 400 Bad Request: filtros no válidos
+     */
+    @GetMapping
+    public ResponseEntity<?> buscar(FiltroEventosDTO filtro) {
+        try {
+            return ResponseEntity.ok(eventoService.buscar(filtro));
+        } catch (IllegalArgumentException e) {
+            return error(HttpStatus.BAD_REQUEST, e.getMessage());
+        }
     }
 
     /**
@@ -64,16 +87,19 @@ public class EventoController {
      * Ficha de un evento. GET http://localhost:8080/api/eventos/5
      *
      * @PathVariable: lee el id que viene en la ruta (en el ejemplo, 5).
-     *  - 200 OK: datos del evento
+     *
+     * El token es opcional: sin él la ficha es la misma, pero "inscrito" vale siempre false.
+     *  - 200 OK: datos del evento y número de inscritos
      *  - 404 Not Found: no existe
      */
     @GetMapping("/{id}")
-    public ResponseEntity<?> ver(@PathVariable("id") Integer id) {
-        EventoDTO evento = eventoService.obtener(id);
-        if (evento == null) {
+    public ResponseEntity<?> ver(@RequestHeader(value = "Authorization", required = false) String cabecera,
+                                 @PathVariable("id") Integer id) {
+        FichaDTO ficha = eventoService.ficha(id, sesionService.usuarioDeLaCabecera(cabecera));
+        if (ficha == null) {
             return noExiste();
         }
-        return ResponseEntity.ok(evento);
+        return ResponseEntity.ok(ficha);
     }
 
     /**
@@ -156,6 +182,31 @@ public class EventoController {
             return ResponseEntity.noContent().build();
         } catch (SecurityException e) {
             return error(HttpStatus.FORBIDDEN, e.getMessage());
+        }
+    }
+
+    /**
+     * CU-08. POST http://localhost:8080/api/eventos/5/inscripcion (sin cuerpo)
+     *  - 201 Created: inscrito (devuelve la ficha, ya con un inscrito más)
+     *  - 401 Unauthorized: sin token o token no válido
+     *  - 404 Not Found: el evento no existe
+     *  - 409 Conflict: ya está inscrito, el aforo está completo, el evento ha empezado o es suyo
+     */
+    @PostMapping("/{id}/inscripcion")
+    public ResponseEntity<?> unirse(@RequestHeader(value = "Authorization", required = false) String cabecera,
+                                    @PathVariable("id") Integer id) {
+        Integer idUsuario = sesionService.usuarioDeLaCabecera(cabecera);
+        if (idUsuario == null) {
+            return sinSesion();
+        }
+
+        try {
+            if (!inscripcionService.unirse(idUsuario, id)) {
+                return noExiste();
+            }
+            return ResponseEntity.status(HttpStatus.CREATED).body(eventoService.ficha(id, idUsuario));
+        } catch (IllegalStateException e) {
+            return error(HttpStatus.CONFLICT, e.getMessage());
         }
     }
 
