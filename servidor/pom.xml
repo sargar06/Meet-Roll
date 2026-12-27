@@ -19,7 +19,7 @@
     <description>Servidor de Meet&amp;Roll</description>
 
     <properties>
-        <!-- Java 21 es el JDK instalado. Cambiar a 25 cuando se instale. -->
+        <!-- Versión de Java: la del JDK instalado, que es la misma que usa el escritorio. -->
         <java.version>21</java.version>
     </properties>
 
@@ -50,7 +50,7 @@
             <scope>runtime</scope>
         </dependency>
 
-        <!-- JUnit 5 para los tests (solo se usa al ejecutar "mvn test", no va en el servidor) -->
+        <!-- JUnit para los tests (solo se usa al ejecutar "mvn test", no va en el servidor) -->
         <dependency>
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-test</artifactId>

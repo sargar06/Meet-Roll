@@ -5,6 +5,7 @@ import com.meetroll.servidor.o0dto.LoginDTO;
 import com.meetroll.servidor.o0dto.RegistroDTO;
 import com.meetroll.servidor.o0dto.SesionDTO;
 import com.meetroll.servidor.o0dto.UsuarioDTO;
+import com.meetroll.servidor.o2service.IntentosService;
 import com.meetroll.servidor.o2service.SesionService;
 import com.meetroll.servidor.o2service.UsuarioService;
 import org.springframework.http.HttpStatus;
@@ -27,10 +28,12 @@ public class AuthController {
 
     private final UsuarioService usuarioService;
     private final SesionService sesionService;
+    private final IntentosService intentosService;
 
-    public AuthController(UsuarioService usuarioService, SesionService sesionService) {
+    public AuthController(UsuarioService usuarioService, SesionService sesionService, IntentosService intentosService) {
         this.usuarioService = usuarioService;
         this.sesionService = sesionService;
+        this.intentosService = intentosService;
     }
 
     /**
@@ -59,14 +62,22 @@ public class AuthController {
      *
      *  - 200 OK: devuelve el token y los datos del usuario
      *  - 401 Unauthorized: correo o contraseña incorrectos (mismo mensaje en los dos casos)
+     *  - 429 Too Many Requests: demasiados intentos seguidos con ese correo
      */
     @PostMapping("/login")
     public ResponseEntity<?> login(@RequestBody LoginDTO datos) {
+        if (!intentosService.permitir(datos.email())) {
+            return ResponseEntity.status(HttpStatus.TOO_MANY_REQUESTS)
+                    .body(new ErrorDTO("Demasiados intentos. Espera un minuto y vuelve a probar"));
+        }
+
         UsuarioDTO usuario = usuarioService.comprobarCredenciales(datos);
         if (usuario == null) {
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
                     .body(new ErrorDTO("Correo o contraseña incorrectos"));
         }
+
+        intentosService.olvidar(datos.email());
         String token = sesionService.crearSesion(usuario.id());
         return ResponseEntity.ok(new SesionDTO(token, usuario));
     }
