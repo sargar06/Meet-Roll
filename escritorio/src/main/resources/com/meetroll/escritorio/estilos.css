@@ -1,0 +1,138 @@
+/* Colores: azul #4A77A8, azul claro #DCE9F5, rojo #D9434E, grises #F0F0F0, #C8C8C8 y #555555. */
+
+.root {
+    -fx-font-family: "Segoe UI";
+    -fx-font-size: 13px;
+    -fx-background-color: white;
+    -fx-focus-color: #4A77A8;
+    -fx-accent: #4A77A8;
+}
+
+/* Menú */
+
+.barra-menu {
+    -fx-border-color: transparent transparent #C8C8C8 transparent;
+}
+
+.menu-bar {
+    -fx-background-color: white;
+}
+
+.usuario {
+    -fx-padding: 0 14 0 14;
+    -fx-text-fill: #555555;
+}
+
+/* Mapa */
+
+.barra-filtros {
+    -fx-background-color: #F0F0F0;
+    -fx-border-color: transparent transparent #C8C8C8 transparent;
+    -fx-padding: 10 14 10 14;
+}
+
+.panel-eventos {
+    -fx-padding: 12 10 10 12;
+    -fx-border-color: transparent transparent transparent #C8C8C8;
+}
+
+.titulo-panel {
+    -fx-font-size: 14px;
+    -fx-font-weight: bold;
+}
+
+.panel-eventos .list-view {
+    -fx-background-color: transparent;
+    -fx-background-insets: 0;
+    -fx-padding: 0;
+}
+
+.panel-eventos .list-cell {
+    -fx-background-color: transparent;
+    -fx-padding: 0 4 8 0;
+}
+
+.tarjeta {
+    -fx-background-color: #F7F7F7;
+    -fx-border-color: #C8C8C8;
+    -fx-padding: 8 10 8 10;
+}
+
+.tarjeta:hover {
+    -fx-background-color: #EEF4FA;
+    -fx-border-color: #4A77A8;
+}
+
+.titulo-tarjeta {
+    -fx-font-weight: bold;
+}
+
+.dato-tarjeta {
+    -fx-font-size: 12px;
+    -fx-text-fill: #555555;
+}
+
+.etiqueta-tipo {
+    -fx-background-color: #DCE9F5;
+    -fx-background-radius: 3;
+    -fx-text-fill: #35618F;
+    -fx-font-size: 11px;
+    -fx-font-weight: bold;
+    -fx-padding: 2 8 2 8;
+}
+
+.vacio {
+    -fx-text-fill: #555555;
+    -fx-text-alignment: center;
+    -fx-padding: 20;
+}
+
+.ayuda {
+    -fx-font-size: 11px;
+    -fx-text-fill: #555555;
+}
+
+/* Formularios */
+
+.fondo {
+    -fx-background-color: #F0F0F0;
+}
+
+.formulario {
+    -fx-background-color: white;
+    -fx-border-color: #C8C8C8;
+    -fx-padding: 20 28 20 28;
+}
+
+.titulo {
+    -fx-font-size: 20px;
+    -fx-font-weight: bold;
+}
+
+.aviso {
+    -fx-text-fill: #2E7D32;
+}
+
+.error {
+    -fx-text-fill: #B3261E;
+}
+
+.hyperlink {
+    -fx-text-fill: #35618F;
+    -fx-border-color: transparent;
+    -fx-padding: 2 0 2 0;
+}
+
+/* Botones */
+
+.boton-principal {
+    -fx-background-color: #4A77A8;
+    -fx-background-radius: 4;
+    -fx-text-fill: white;
+    -fx-font-weight: bold;
+    -fx-padding: 7 16 7 16;
+}
+
+.boton-principal:hover {
+    -fx-background-color: #3C638F;
+}

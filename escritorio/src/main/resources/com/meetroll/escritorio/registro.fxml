@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.CheckBox?>
+<?import javafx.scene.control.Hyperlink?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.PasswordField?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.layout.StackPane?>
+<?import javafx.scene.layout.VBox?>
+
+<StackPane xmlns="http://javafx.com/javafx/21"
+           xmlns:fx="http://javafx.com/fxml/1"
+           fx:controller="com.meetroll.escritorio.o1controller.RegistroController"
+           styleClass="fondo">
+    <VBox fx:id="formulario"
+          styleClass="formulario"
+          spacing="8"
+          maxWidth="380"
+          maxHeight="-Infinity">
+        <Hyperlink text="← Volver al mapa"
+                   onAction="#volverAlMapa"/>
+        <Label text="Crear una cuenta"
+               styleClass="titulo"/>
+
+        <Label text="Nombre"/>
+        <TextField fx:id="txtNombre"/>
+        <Label text="Correo"/>
+        <TextField fx:id="txtEmail"
+                   promptText="ana@correo.es"/>
+        <Label text="Contraseña (mínimo 8 caracteres)"/>
+        <PasswordField fx:id="txtPassword"/>
+        <Label text="Repite la contraseña"/>
+        <PasswordField fx:id="txtRepetida"/>
+        <CheckBox fx:id="chkOrganizador"
+                  text="Quiero registrarme como organizador"/>
+
+        <Label fx:id="lblError"
+               styleClass="error"
+               wrapText="true"/>
+        <Button fx:id="btnCrear"
+                text="Crear cuenta"
+                defaultButton="true"
+                maxWidth="Infinity"
+                styleClass="boton-principal"
+                onAction="#crearCuenta"/>
+        <Hyperlink text="¿Ya tienes cuenta? Inicia sesión"
+                   onAction="#irALogin"/>
+    </VBox>
+</StackPane>
